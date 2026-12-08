@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#020611">
+<title>Eslem'in Evreni 💙</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020611;font-family:Georgia,serif}canvas{display:block;position:fixed;inset:0;touch-action:pan-y}#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at center,#071b37 0%,#020611 68%);transition:opacity 1.2s ease,visibility 1.2s}#intro.hide{opacity:0;visibility:hidden;pointer-events:none}.intro-inner{text-align:center;padding:28px}.intro-heart{font-size:54px;filter:drop-shadow(0 0 18px #3caaff);animation:pulse 1.6s infinite}.intro-title{font-size:clamp(36px,10vw,64px);letter-spacing:.2em;margin:16px 0;color:#c5eaff;text-shadow:0 0 14px #168cff,0 0 35px #0876d1}.intro-sub{font:13px Arial,sans-serif;letter-spacing:.16em;color:#8abce8;margin-bottom:28px}.start{border:1px solid #69c5ff;background:linear-gradient(135deg,#0a3562,#07518a);color:#e8f7ff;border-radius:999px;padding:14px 25px;font-size:15px;box-shadow:0 0 24px #087dd866;cursor:pointer}.hint{position:fixed;z-index:2;bottom:18px;left:0;right:0;text-align:center;color:#9bc9ec88;font:11px Arial,sans-serif;letter-spacing:.12em;pointer-events:none}#card{position:fixed;z-index:4;inset:0;display:grid;place-items:center;background:#010611bb;backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:.5s;padding:22px}#card.show{opacity:1;visibility:visible}.card-inner{width:min(340px,90vw);padding:30px 24px;text-align:center;border:1px solid #58baff88;border-radius:18px;background:linear-gradient(145deg,#0a1d38ee,#030b19f5);box-shadow:0 0 45px #168cff55, inset 0 0 30px #168cff18;transform:translateY(18px) scale(.96);transition:.5s}.show .card-inner{transform:none}.card-heart{font-size:42px;filter:drop-shadow(0 0 14px #38aaff)}.card-inner h2{color:#c4eaff;letter-spacing:.18em;font-size:25px;margin:15px 0}.card-inner p{color:#d8eaff;line-height:1.7;font:15px/1.7 Arial,sans-serif}.close{margin-top:14px;border:1px solid #67bdff;background:#0b4777;color:white;border-radius:30px;padding:10px 22px;font-size:14px}@keyframes pulse{50%{transform:scale(1.13)}}
+</style>
+</head>
+<body>
+<div id="intro"><div class="intro-inner"><div class="intro-heart">💙</div><div class="intro-title">ESLEM</div><div class="intro-sub">SANA AİT KÜÇÜK BİR EVREN</div><button class="start" id="start">EVRENİ KEŞFET ✦</button></div></div>
+<div class="hint" id="hint">EVRENİ PARMAĞINLA DÖNDÜR • KALBE DOKUN</div>
+<div id="card"><div class="card-inner"><div class="card-heart">💙</div><h2>ESLEM</h2><p>Bu evrende milyarlarca yıldız var ama benim en güzel ışığım sensin. İyi ki varsın. 💙</p><button class="close" id="close">EVRENE DÖN</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x020611,.035);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.set(0,4.5,13);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0x6aaeff,1.5));const glow=new THREE.PointLight(0x168cff,35,30);glow.position.set(0,2,2);scene.add(glow);
+const blue=new THREE.MeshBasicMaterial({color:0x65caff});
+// Background stars
+const starN=1800, starPos=new Float32Array(starN*3);for(let i=0;i<starN;i++){starPos[i*3]=(Math.random()-.5)*42;starPos[i*3+1]=(Math.random()-.5)*26;starPos[i*3+2]=(Math.random()-.5)*35-5}const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9bdcff,size:.035,transparent:true,opacity:.8}));scene.add(stars);
+// Galaxy disc, spiral arms
+const galaxy=new THREE.Group();scene.add(galaxy);galaxy.rotation.x=-.16;const count=11500,positions=new Float32Array(count*3),colors=new Float32Array(count*3);const c1=new THREE.Color(0x1476d8),c2=new THREE.Color(0x9be5ff),c3=new THREE.Color(0x315dff);
+for(let i=0;i<count;i++){const arm=i%4;const r=Math.pow(Math.random(),.58)*5.2;const a=arm*Math.PI/2+r*.95+(Math.random()-.5)*.42;positions[i*3]=Math.cos(a)*r;positions[i*3+1]=(Math.random()-.5)*.12*(1+r*.18);positions[i*3+2]=Math.sin(a)*r*.58;const col=c1.clone().lerp(c2,Math.random()*.65).lerp(c3,Math.random()*.25);colors[i*3]=col.r;colors[i*3+1]=col.g;colors[i*3+2]=col.b}
+const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(positions,3));gg.setAttribute('color',new THREE.BufferAttribute(colors,3));const dust=new THREE.Points(gg,new THREE.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));galaxy.add(dust);
+// Central glowing vortex
+const ringMat=new THREE.MeshBasicMaterial({color:0x42baff,transparent:true,opacity:.72,side:THREE.DoubleSide});for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.28+i*.17,.012,8,100),ringMat.clone());ring.rotation.x=Math.PI/2;ring.position.y=.06+i*.004;galaxy.add(ring)}
+// Heart made from glowing particles using parametric heart surface
+const heartGroup=new THREE.Group();heartGroup.position.set(0,2.55,0);scene.add(heartGroup);const hp=[],hc=[];const heartColorA=new THREE.Color(0x188dff),heartColorB=new THREE.Color(0xb6edff);
+for(let i=0;i<7200;i++){const t=Math.random()*Math.PI*2;const fill=Math.sqrt(Math.random());const x=16*Math.pow(Math.sin(t),3);const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);hp.push(x*fill*.105,(y*fill*.105)+.08,(Math.random()-.5)*.34);const cc=heartColorA.clone().lerp(heartColorB,Math.random()*.65);hc.push(cc.r,cc.g,cc.b)}
+const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));hg.setAttribute('color',new THREE.Float32BufferAttribute(hc,3));const heart=new THREE.Points(hg,new THREE.PointsMaterial({size:.026,vertexColors:true,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));heartGroup.add(heart);
+// Heart outline glow
+const outlinePts=[];for(let i=0;i<=240;i++){const t=i/240*Math.PI*2;const x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);outlinePts.push(new THREE.Vector3(x*.105,y*.105+.08,0))}const outline=new THREE.Line(new THREE.BufferGeometry().setFromPoints(outlinePts),new THREE.LineBasicMaterial({color:0x66caff,transparent:true,opacity:.8}));heartGroup.add(outline);
+// Floating tiny hearts / lights
+const orbit=new THREE.Group();scene.add(orbit);for(let i=0;i<26;i++){const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:makeGlow(),color:i%3===0?0xb4eaff:0x329eff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending}));const a=i/26*Math.PI*2,r=3.2+Math.random()*2.5;sprite.position.set(Math.cos(a)*r,.3+Math.random()*2,Math.sin(a)*r*.6);sprite.scale.set(.13+Math.random()*.15,.13+Math.random()*.15,1);orbit.add(sprite)}
+function makeGlow(){const cv=document.createElement('canvas');cv.width=cv.height=64;const ctx=cv.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,31);g.addColorStop(0,'rgba(190,235,255,1)');g.addColorStop(.2,'rgba(65,170,255,.8)');g.addColorStop(1,'rgba(20,100,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
+// Text labels floating around the galaxy
+function makeText(text){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const ctx=cv.getContext('2d');ctx.font='bold 31px Arial';ctx.textAlign='center';ctx.shadowColor='#48baff';ctx.shadowBlur=18;ctx.fillStyle='#bdeaff';ctx.fillText(text,256,58);const tex=new THREE.CanvasTexture(cv);const m=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide});const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.43),m);return mesh}
+const phrases=['SENİNLE HER ŞEY DAHA GÜZEL','ESLEM 💙','MY UNIVERSE','İYİ Kİ VARSIN','SEN BENİM YILDIZIMSIN','ALWAYS YOU'];const labels=new THREE.Group();scene.add(labels);phrases.forEach((p,i)=>{const m=makeText(p),a=i/phrases.length*Math.PI*2,r=4.4;m.position.set(Math.cos(a)*r,-.15,Math.sin(a)*r*.58);m.rotation.y=-a+Math.PI/2;labels.add(m)});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let opened=false;
+function openCard(){document.getElementById('card').classList.add('show');opened=true}
+function closeCard(){document.getElementById('card').classList.remove('show');opened=false}
+let dragging=false,dragged=false,lastX=0,lastY=0,downX=0,downY=0,spinX=0,spinY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(opened)return;
+  dragging=true;dragged=false;lastX=downX=e.clientX;lastY=downY=e.clientY;
+  renderer.domElement.setPointerCapture?.(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(dragging){
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>7)dragged=true;
+    if(dragged){spinY+=dx*.004;spinX+=dy*.0025;}
+    lastX=e.clientX;lastY=e.clientY;
+  }
+});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!dragging)return;
+  dragging=false;
+  if(!dragged){
+    pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;
+    raycaster.setFromCamera(pointer,camera);
+    if(raycaster.intersectObject(heart,true).length)openCard();
+  }
+});
+renderer.domElement.addEventListener('pointercancel',()=>{dragging=false});
+document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
+document.getElementById('close').addEventListener('click',closeCard);
+document.getElementById('card').addEventListener('click',e=>{if(e.target.id==='card')closeCard()});
+let targetX=0,targetY=0;
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();galaxy.rotation.y=t*.12+spinY;galaxy.rotation.x=-.16+spinX;dust.rotation.y=-t*.08;heartGroup.rotation.y=Math.sin(t*.45)*.16;heartGroup.rotation.z=Math.sin(t*.35)*.035;heartGroup.scale.setScalar(1+Math.sin(t*1.7)*.035);orbit.rotation.y=t*.16+spinY*.45;labels.rotation.y=-t*.035+spinY*.3;stars.rotation.y=t*.003;camera.position.x+=(targetY-camera.position.x)*.025;camera.position.y+=(4.5+targetX-camera.position.y)*.025;camera.lookAt(0,1,0);renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+</script>
+</body>
+</html>
